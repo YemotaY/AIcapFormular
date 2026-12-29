@@ -1,0 +1,572 @@
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+
+\geometry{margin=2.5cm}
+
+\title{A Heterogeneous and Energy-Constrained Model of AI Computing Capacity}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+
+This paper develops a theoretical framework for estimating
+the aggregate computing capacity available for artificial
+intelligence training and inference across heterogeneous
+computing resources, including datacentres, servers,
+personal computers, and mobile devices.
+
+The model incorporates hardware performance, energy
+constraints, resource availability, infrastructure
+overhead, compute scaling laws, and memory-constrained
+inference throughput.
+
+The resulting framework connects physical computing
+resources with achievable training compute, predicted
+model quality, and inference capacity.
+
+\end{abstract}
+
+\section{System Definition and Notation}
+
+Let the computing infrastructure consist of four
+heterogeneous resource pools:
+
+\begin{equation}
+\mathcal{I} =
+\{
+\text{datacenter},
+\text{server},
+\text{PC},
+\text{mobile}
+\}
+\end{equation}
+
+Each pool $i \in \mathcal{I}$ is characterized by
+its hardware performance, energy efficiency,
+available power, utilization, and resource availability.
+
+The principal variables are:
+
+\begin{itemize}
+    \item $n_i$: Number of computing devices.
+    \item $p_i$: Peak computational performance per device
+    (FLOP/s).
+    \item $u_i$: Hardware utilization factor.
+    \item $W_i$: Available electrical power (W).
+    \item $\epsilon_i$: Computational energy efficiency
+    (FLOP/J).
+    \item $P_i$: Infrastructure overhead factor.
+    \item $\eta_i$: Fraction of capacity allocated
+    to training.
+    \item $C_i$: Usable computational capacity (FLOP/s).
+\end{itemize}
+
+All performance measurements must refer to a consistent
+numerical precision and computational workload.
+
+\section{Usable Computing Capacity}
+
+\subsection{Hardware Constraint}
+
+The theoretical aggregate hardware performance
+of resource pool $i$ is:
+
+\begin{equation}
+C_i^{\mathrm{hardware}}(t)
+=
+n_i(t)p_i(t)u_i(t)
+\end{equation}
+
+The utilization factor accounts for the difference
+between theoretical peak performance and achieved
+computational performance.
+
+\subsection{Energy Constraint}
+
+The maximum computational capacity supported
+by available electrical power is:
+
+\begin{equation}
+C_i^{\mathrm{energy}}(t)
+=
+\frac{W_i(t)\epsilon_i(t)}{P_i(t)}
+\end{equation}
+
+where $\epsilon_i$ is expressed in FLOP/J.
+
+For datacentres, $P_i$ represents Power Usage
+Effectiveness (PUE).
+
+For other resource pools, $P_i$ represents an
+appropriate infrastructure overhead factor and
+may be set to unity when power is measured directly
+at the computing device.
+
+\subsection{Combined Computing Capacity}
+
+The usable computational capacity is bounded
+by both hardware performance and available energy:
+
+\begin{equation}
+\boxed{
+C_i(t)
+=
+\min\left[
+C_i^{\mathrm{hardware}}(t),
+C_i^{\mathrm{energy}}(t)
+\right]
+}
+\end{equation}
+
+Equivalently:
+
+\begin{equation}
+C_i(t)
+=
+\min\left[
+n_i(t)p_i(t)u_i(t),
+\frac{W_i(t)\epsilon_i(t)}{P_i(t)}
+\right]
+\end{equation}
+
+The aggregate capacity of the heterogeneous
+infrastructure is:
+
+\begin{equation}
+C_{\mathrm{total}}(t)
+=
+\sum_{i\in\mathcal{I}} C_i(t)
+\end{equation}
+
+This aggregation assumes that the individual
+computing resources can be coordinated and that
+their computational capacities are expressed
+using comparable operations.
+
+\section{Temporal Growth of Computing Capacity}
+
+To represent technological improvements in
+computing performance, an exponential growth
+function is introduced:
+
+\begin{equation}
+a(t)
+=
+2^{\frac{t-t_0}{\tau}}
+\end{equation}
+
+where:
+
+\begin{itemize}
+    \item $t_0$: Reference time.
+    \item $\tau$: Doubling time of computational capacity.
+    \item $a(t)$: Relative computational capacity
+    compared with the reference time.
+\end{itemize}
+
+Under the simplifying assumption that growth
+is uniform across all resource pools:
+
+\begin{equation}
+C_i(t)=C_i(t_0)a(t)
+\end{equation}
+
+The doubling time $\tau$ is an empirical parameter
+that must be estimated from historical hardware
+performance or energy-efficiency data.
+
+\section{Effective Training Compute}
+
+\subsection{Training Allocation}
+
+Not all available computational capacity can
+necessarily be allocated to model training.
+
+Let $\eta_i(t)$ denote the effective training
+allocation factor:
+
+\begin{equation}
+0 \leq \eta_i(t) \leq 1
+\end{equation}
+
+The instantaneous training capacity is:
+
+\begin{equation}
+C_{\mathrm{train}}(t)
+=
+\sum_{i\in\mathcal{I}}
+\eta_i(t)C_i(t)
+\end{equation}
+
+\subsection{Total Training Compute}
+
+The accumulated training compute over a period
+$T$ is:
+
+\begin{equation}
+\boxed{
+F(T)
+=
+\int_0^T
+\sum_{i\in\mathcal{I}}
+\eta_i(t)C_i(t)\,dt
+}
+\end{equation}
+
+Here, $F$ is measured in floating-point operations
+(FLOP).
+
+Assuming constant training allocation and
+exponential capacity growth:
+
+\begin{equation}
+F(T)
+=
+\sum_{i\in\mathcal{I}}
+\eta_i C_i(t_0)
+\int_0^T
+2^{t/\tau}\,dt
+\end{equation}
+
+Solving the integral gives:
+
+\begin{equation}
+\boxed{
+F(T)
+=
+\sum_{i\in\mathcal{I}}
+\eta_i C_i(t_0)
+\frac{\tau}{\ln 2}
+\left(
+2^{T/\tau}-1
+\right)
+}
+\end{equation}
+
+This expression assumes that exponential
+growth continues throughout the training period.
+
+\section{Compute-Optimal Model Scaling}
+
+\subsection{Training Compute Relationship}
+
+Following the approximate computational cost
+of dense Transformer training:
+
+\begin{equation}
+F \approx 6ND
+\end{equation}
+
+where:
+
+\begin{itemize}
+    \item $F$: Total training compute (FLOP).
+    \item $N$: Number of model parameters.
+    \item $D$: Number of training tokens.
+\end{itemize}
+
+The factor of six approximates the combined
+forward and backward computational requirements
+per parameter per training token.
+
+\subsection{Compute-Optimal Allocation}
+
+Following the Chinchilla scaling approximation:
+
+\begin{equation}
+D \approx 20N
+\end{equation}
+
+Substituting into the training compute equation:
+
+\begin{equation}
+F \approx 6N(20N)
+\end{equation}
+
+Therefore:
+
+\begin{equation}
+F \approx 120N^2
+\end{equation}
+
+The compute-optimal parameter count becomes:
+
+\begin{equation}
+\boxed{
+N^* \approx \sqrt{\frac{F}{120}}
+}
+\end{equation}
+
+The corresponding training dataset size is:
+
+\begin{equation}
+\boxed{
+D^* \approx 20\sqrt{\frac{F}{120}}
+}
+\end{equation}
+
+These relationships are approximate and depend
+on the assumptions and training regime of the
+original Chinchilla scaling study.
+
+\section{Predicted Model Quality}
+
+Following the empirical Chinchilla loss model,
+the predicted cross-entropy loss is:
+
+\begin{equation}
+\boxed{
+L(N,D)
+=
+1.69
++
+\frac{406.4}{N^{0.34}}
++
+\frac{410.7}{D^{0.28}}
+}
+\end{equation}
+
+where:
+
+\begin{itemize}
+    \item $L$: Predicted cross-entropy loss in nats
+    per token.
+    \item $N$: Model parameter count.
+    \item $D$: Number of training tokens.
+\end{itemize}
+
+Lower values of $L$ indicate better predictive
+performance under the fitted scaling law.
+
+Substituting the compute-optimal allocation:
+
+\begin{equation}
+L(F)
+=
+1.69
++
+\frac{406.4}
+{\left(F/120\right)^{0.17}}
++
+\frac{410.7}
+{\left(20\sqrt{F/120}\right)^{0.28}}
+\end{equation}
+
+This provides a theoretical relationship between
+available training compute and predicted model loss.
+
+The empirical coefficients should be interpreted
+within the scope of the original experimental
+setup rather than as universal constants.
+
+\section{Memory-Constrained Inference}
+
+\subsection{Theoretical Computational Throughput}
+
+For dense autoregressive Transformer inference,
+the approximate computational requirement
+per generated token is:
+
+\begin{equation}
+F_{\mathrm{token}} \approx 2N
+\end{equation}
+
+where $N$ is the model parameter count.
+
+The theoretical inference throughput of resource
+pool $i$ is therefore:
+
+\begin{equation}
+R_i^{\mathrm{theoretical}}
+=
+\frac{C_i^{\mathrm{inference}}}{2N}
+\end{equation}
+
+where $C_i^{\mathrm{inference}}$ is the computational
+capacity allocated to inference.
+
+\subsection{Memory Feasibility}
+
+Let $M_i$ denote available memory and let
+$b$ denote the number of bytes required
+per model parameter.
+
+The approximate model-weight memory requirement is:
+
+\begin{equation}
+M_{\mathrm{weights}}=bN
+\end{equation}
+
+The model can fit in memory only if:
+
+\begin{equation}
+M_i \geq bN + M_{\mathrm{overhead},i}
+\end{equation}
+
+where $M_{\mathrm{overhead},i}$ accounts for
+the KV cache, runtime memory, activations,
+and other inference requirements.
+
+Define the memory feasibility indicator:
+
+\begin{equation}
+m_i =
+\begin{cases}
+1, & M_i \geq bN+M_{\mathrm{overhead},i}\\
+0, & \text{otherwise}
+\end{cases}
+\end{equation}
+
+\subsection{Effective Inference Throughput}
+
+Let $f_i$ represent the fraction of computing
+capacity allocated to inference, and let
+$v_i$ represent inference efficiency after
+accounting for hardware and workload effects.
+
+Then:
+
+\begin{equation}
+R_i
+=
+m_i
+\frac{f_i v_i C_i}{2N}
+\end{equation}
+
+The aggregate theoretical inference throughput
+is:
+
+\begin{equation}
+\boxed{
+R_{\mathrm{total}}
+=
+\sum_{i\in\mathcal{I}}
+m_i
+\frac{f_i v_i C_i}{2N}
+}
+\end{equation}
+
+This is a compute-based upper-bound estimate.
+Actual throughput can be lower because of memory
+bandwidth, communication, batching, and latency
+constraints.
+
+\section{Joint Training and Inference Allocation}
+
+Training and inference compete for the same
+computational resources.
+
+Define:
+
+\begin{equation}
+f_i^{\mathrm{train}}
++
+f_i^{\mathrm{infer}}
++
+f_i^{\mathrm{other}}
+\leq 1
+\end{equation}
+
+where:
+
+\begin{itemize}
+    \item $f_i^{\mathrm{train}}$: Training allocation.
+    \item $f_i^{\mathrm{infer}}$: Inference allocation.
+    \item $f_i^{\mathrm{other}}$: Other computational
+    workloads or reserved capacity.
+\end{itemize}
+
+The corresponding computational capacities are:
+
+\begin{equation}
+C_i^{\mathrm{train}}
+=
+f_i^{\mathrm{train}}C_i
+\end{equation}
+
+\begin{equation}
+C_i^{\mathrm{infer}}
+=
+f_i^{\mathrm{infer}}C_i
+\end{equation}
+
+Consequently, training compute becomes:
+
+\begin{equation}
+F(T)
+=
+\int_0^T
+\sum_{i\in\mathcal{I}}
+f_i^{\mathrm{train}}(t)C_i(t)\,dt
+\end{equation}
+
+Inference throughput becomes:
+
+\begin{equation}
+R_{\mathrm{total}}(t)
+=
+\sum_{i\in\mathcal{I}}
+m_i
+\frac{
+f_i^{\mathrm{infer}}(t)v_i(t)C_i(t)
+}{2N}
+\end{equation}
+
+\section{Model Limitations and Assumptions}
+
+The framework relies on the following assumptions:
+
+\begin{enumerate}
+
+    \item Computational performance is expressed
+    using comparable floating-point operations
+    and numerical precision.
+
+    \item Hardware utilization and energy efficiency
+    are estimated empirically.
+
+    \item Resource availability and training
+    allocation are represented by time-dependent
+    efficiency factors.
+
+    \item Exponential computing capacity growth
+    is an approximation and requires empirical
+    calibration.
+
+    \item Chinchilla scaling relationships apply
+    approximately to the model architectures
+    and training regimes under consideration.
+
+    \item Inference throughput is initially
+    compute-bound; memory bandwidth and
+    communication constraints may reduce
+    realized throughput.
+
+    \item Model memory feasibility includes
+    both model weights and inference overhead.
+
+\end{enumerate}
+
+\section{Conclusion}
+
+The proposed framework connects heterogeneous
+computing resources with AI training capacity,
+compute-optimal model scaling, predicted model
+quality, and inference throughput.
+
+By integrating hardware performance, energy
+availability, resource allocation, and memory
+constraints, it provides a theoretical basis
+for evaluating the potential contribution of
+distributed computing resources to AI workloads.
+
+\end{document}
